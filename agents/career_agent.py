@@ -8,13 +8,13 @@ for weekly deep-dive skill gap analysis (triggered by coordinator).
 from __future__ import annotations
 
 import json
-from typing import Any
-
+from typing import Any, List
+from google.adk.agents.llm_agent import ToolUnion
 import structlog
 import vertexai
 from google.adk.agents import Agent
 from google.adk.tools import FunctionTool
-from vertexai.generative_models import GenerationConfig
+from google.genai.types import GenerateContentConfig
 
 from agents.config import settings
 from agents.tools.arxiv_tools import (
@@ -28,8 +28,6 @@ from agents.tools.web_tools import (
     fetch_page_content,
     list_available_feeds,
 )
-from memory.episodic import EpisodicMemory
-from memory.long_term import FirestoreMemory
 from monitoring.otel_setup import get_tracer
 
 log = structlog.get_logger(__name__)
@@ -49,7 +47,6 @@ Your responsibilities:
 3. Identify skill gaps by comparing current skills vs. top AI roles
 4. Track portfolio projects and their completion status
 5. Prepare interview answers and practice questions
-6. Log all insights to long-term memory
 
 Tone: Direct, insightful, forward-looking. Be an expert advisor, not a cheerleader.
 Always score paper relevance (HIGH/MEDIUM/LOW) and explain why.
@@ -89,17 +86,8 @@ Generate:
 5. Questions Ana should ask interviewers
 """
 
-
-async def _get_user_context(user_id: str = "ana") -> dict[str, Any]:
-    mem = FirestoreMemory(user_id=user_id)
-    profile = await mem.get_profile()
-    skills = await mem.list_skills()
-    goals = await mem.list_goals(status="active")
-    return {"profile": profile, "skills": skills, "goals": goals}
-
-
 def _build_career_agent() -> Agent:
-    tools = [
+    tools: List[ToolUnion] = [
         FunctionTool(fetch_daily_arxiv_digest),
         FunctionTool(search_arxiv_papers),
         FunctionTool(build_paper_summary_prompt),
@@ -107,11 +95,6 @@ def _build_career_agent() -> Agent:
         FunctionTool(fetch_ai_news_feed),
         FunctionTool(fetch_page_content),
         FunctionTool(list_available_feeds),
-        FunctionTool(_log_career_event),
-        FunctionTool(_update_skill),
-        FunctionTool(_get_skills),
-        FunctionTool(_add_portfolio_item),
-        FunctionTool(_list_portfolio),
     ]
 
     return Agent(
@@ -123,133 +106,11 @@ def _build_career_agent() -> Agent:
         ),
         instruction=_SYSTEM_PROMPT,
         tools=tools,
-        generate_content_config=GenerationConfig(
+        generate_content_config=GenerateContentConfig(
             max_output_tokens=settings.max_output_tokens_flash,
             temperature=0.4,
         ),
     )
-
-
-# ------------------------------------------------------------------
-# Tool implementations
-# ------------------------------------------------------------------
-
-async def _log_career_event(
-    event_type: str,
-    content: str,
-    metadata: dict[str, Any] | None = None,
-) -> str:
-    """Log a career-related event to episodic memory (BigQuery).
-
-    Args:
-        event_type: e.g. "paper_read", "skill_updated", "portfolio_updated", "insight".
-        content: Description of the event.
-        metadata: Optional structured metadata.
-
-    Returns:
-        Confirmation string.
-    """
-    episodic = EpisodicMemory()
-    episodic.log_event(
-        agent_name="career_agent",
-        event_type=event_type,
-        content=content,
-        metadata=metadata,
-    )
-    return f"Event '{event_type}' logged to episodic memory."
-
-
-async def _update_skill(
-    skill_name: str,
-    category: str,
-    proficiency: float,
-    evidence: str = "",
-    user_id: str = "ana",
-) -> str:
-    """Update a skill in Ana's skill inventory.
-
-    Args:
-        skill_name: Name of the skill (e.g. "RAG systems", "RLHF", "distributed training").
-        category: "ml" | "infra" | "software" | "soft".
-        proficiency: Current proficiency 0.0–1.0.
-        evidence: Link or description of evidence (project, paper, course).
-        user_id: User identifier.
-
-    Returns:
-        Confirmation string.
-    """
-    if not 0.0 <= proficiency <= 1.0:
-        raise ValueError("proficiency must be 0.0–1.0")
-    mem = FirestoreMemory(user_id=user_id)
-    skill_id = skill_name.lower().replace(" ", "_")
-    await mem.upsert_skill(
-        skill_id,
-        {
-            "name": skill_name,
-            "category": category,
-            "proficiency": proficiency,
-            "evidence": [evidence] if evidence else [],
-        },
-    )
-    return f"Skill '{skill_name}' updated: proficiency={proficiency:.2f}"
-
-
-async def _get_skills(user_id: str = "ana") -> list[dict[str, Any]]:
-    """Return Ana's current skill inventory.
-
-    Returns:
-        List of skill records with name, category, proficiency.
-    """
-    mem = FirestoreMemory(user_id=user_id)
-    return await mem.list_skills()
-
-
-async def _add_portfolio_item(
-    title: str,
-    description: str,
-    url: str = "",
-    skills_demonstrated: list[str] | None = None,
-    status: str = "in_progress",
-    user_id: str = "ana",
-) -> str:
-    """Add or update a portfolio project.
-
-    Args:
-        title: Project title.
-        description: What it does and why it's impressive.
-        url: GitHub/live URL.
-        skills_demonstrated: Skills this project evidences.
-        status: "idea" | "in_progress" | "completed".
-        user_id: User identifier.
-
-    Returns:
-        Confirmation string.
-    """
-    mem = FirestoreMemory(user_id=user_id)
-    project_id = f"portfolio_{title.lower().replace(' ', '_')[:30]}"
-    await mem.upsert_goal(
-        project_id,
-        {
-            "category": "portfolio",
-            "title": title,
-            "description": description,
-            "url": url,
-            "skills_demonstrated": skills_demonstrated or [],
-            "status": status,
-        },
-    )
-    return f"Portfolio item '{title}' saved (status: {status})"
-
-
-async def _list_portfolio(user_id: str = "ana") -> list[dict[str, Any]]:
-    """Return all portfolio projects.
-
-    Returns:
-        List of portfolio project records.
-    """
-    mem = FirestoreMemory(user_id=user_id)
-    all_goals = await mem.list_goals()
-    return [g for g in all_goals if g.get("category") == "portfolio"]
 
 
 # Exported agent instance
