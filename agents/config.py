@@ -63,9 +63,6 @@ class Settings(BaseSettings):
     max_output_tokens_pro: int = Field(8192, alias="MAX_OUTPUT_TOKENS_PRO")
     context_compress_threshold: int = Field(12000, alias="CONTEXT_COMPRESS_THRESHOLD")
 
-    # Api key
-    google_api_key: str = Field("", alias="GOOGLE_API_KEY")
-
     # Environment
     run_environment: str = Field("development", alias="RUN_ENVIRONMENT")
 
