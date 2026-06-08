@@ -1,0 +1,22 @@
+{
+  "_comment": "Add this to your Claude Desktop MCP configuration (~/.config/claude/claude_desktop_config.json)",
+  "mcpServers": {
+    "apex": {
+      "command": "uvx",
+      "args": ["mcp", "run", "https://apex-mcp-xxxx-uc.a.run.app"],
+      "env": {
+        "APEX_MCP_SECRET": "your-secret-here"
+      }
+    },
+    "apex-local": {
+      "_comment": "For local development",
+      "command": "python",
+      "args": ["-m", "mcp.server"],
+      "cwd": "/path/to/porygon-pipelines",
+      "env": {
+        "GCP_PROJECT_ID": "your-project-id",
+        "APEX_MCP_SECRET": "dev-secret"
+      }
+    }
+  }
+}

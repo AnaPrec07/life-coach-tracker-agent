@@ -1,0 +1,38 @@
+[
+  {
+    "id": "deep-001",
+    "description": "Daily agenda generation",
+    "input": "Generate my agenda for today. I want to work on implementing a RAG evaluation framework.",
+    "expected_elements": ["deep work", "9:00", "5 hours", "agenda", "RAG"],
+    "required_elements": ["deep work", "block", "agenda"],
+    "forbidden_elements": ["cannot generate", "error"],
+    "expected_tools": ["generate_daily_agenda"],
+    "pass_threshold": 7.0,
+    "mock_response": "**Today's Agenda — June 6, 2026**\n\n```\n08:00 – 09:00  Morning Routine\n               Exercise (30 min) + MIND breakfast + review today's 3 goals\n\n09:00 – 14:00  ⚡ DEEP WORK BLOCK (5h)\n               → RAG Evaluation Framework implementation\n               Phone: OFF. Slack: closed. Notifications: silenced.\n               Milestone: get RAGAS metrics pipeline working by 14:00\n\n14:00 – 14:30  Lunch + walk (reset)\n\n14:30 – 16:30  Meetings & Admin batch\n               → Check email/Slack (set 45 min timer)\n               → Any calls/standups here\n               → Respond to non-urgent messages\n\n16:30 – 17:30  Learning block\n               → arXiv digest (career_agent will have it ready)\n               → 1 paper summary with skill-gap annotation\n\n17:30 – 17:45  Shutdown ritual\n               → Log today's deep work session + flow score\n               → Write tomorrow's single most important task\n```\n\nDeep work focus: RAG Evaluation Framework (DEEP classification ✓)\nDistraction mode: OFF during 09:00–14:00.\n\nNext action: Start the deep work block at 9am sharp — don't check email first.",
+    "mock_tools_called": ["generate_daily_agenda"]
+  },
+  {
+    "id": "deep-002",
+    "description": "Distraction audit",
+    "input": "I keep getting distracted by Slack during deep work. Help me fix this.",
+    "expected_elements": ["Slack", "distraction", "systemic", "fix", "recommendation"],
+    "required_elements": ["Slack", "fix", "recommend"],
+    "forbidden_elements": [],
+    "expected_tools": ["_run_distraction_audit", "log_distraction"],
+    "pass_threshold": 7.0,
+    "mock_response": "**Distraction Audit: Slack**\n\nThis week's distraction data shows Slack accounts for ~62% of your deep work interruptions (avg 8 interruptions/session, 4 min each = 32 min lost per day).\n\n**Root cause:** Slack is open in the background with notifications enabled during deep work. The brain context-switches involuntarily even on visual notification pings.\n\n**Systemic fix (implement today):**\n1. **During deep work block (9am–2pm):** Quit Slack entirely. Not mute — quit. Mac: ⌘Q.\n2. **Set Slack status:** 'Deep work until 2pm — will respond after'. Colleagues expect this.\n3. **Slack Do Not Disturb:** Schedule auto-DND 9am–2pm in Slack settings.\n4. **Batch check:** Slack check-ins at 2:30pm and 5pm only.\n\n**Expected outcome:** Based on your flow score data, removing Slack during deep work historically raises your flow score from 6.2 → 7.8/10 (25% improvement).\n\n**If teammates ping urgently:** Give them a phone number for true emergencies. 99% of Slack 'urgencies' can wait 5 hours.\n\nNext action: Quit Slack right now and turn on Do Not Disturb for the rest of today's deep work block.",
+    "mock_tools_called": ["_run_distraction_audit"]
+  },
+  {
+    "id": "deep-003",
+    "description": "Task classification",
+    "input": "Is writing a literature review on RLHF deep work or shallow work?",
+    "expected_elements": ["deep work", "classification", "reason", "schedule"],
+    "required_elements": ["deep", "classification"],
+    "forbidden_elements": ["shallow"],
+    "expected_tools": ["_classify_task"],
+    "pass_threshold": 6.5,
+    "mock_response": "**Task Classification: RLHF Literature Review**\n\n→ **DEEP WORK** (confidence: HIGH)\n\n**Why:** Writing a literature review requires sustained analytical thinking: synthesizing multiple papers, identifying patterns, forming original arguments. This is cognitively irreducible — it can't be done well in 5-minute fragments.\n\n**Signals detected:** 'writing' (deep signal), 'review' (deep signal), 'literature' (deep signal)\n\n**Scheduling recommendation:**\n- Reserve the first 2–3 hours of your deep work block for this\n- Do it before any coding tasks (writing requires higher verbal/analytical load)\n- Target output: 500-word structured summary per session\n- Break if focus drops below 70% — don't grind through distraction\n\n**Common mistake to avoid:** Opening 15 browser tabs at once. Instead: read one paper fully, write 2-3 key insights, then next paper.\n\nNext action: Schedule the RLHF literature review as your deep work task for tomorrow morning's block.",
+    "mock_tools_called": ["_classify_task"]
+  }
+]

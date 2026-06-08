@@ -1,0 +1,50 @@
+[
+  {
+    "id": "career-001",
+    "description": "Daily arXiv digest request",
+    "input": "Give me today's top AI research papers I should know about.",
+    "expected_elements": ["paper", "arXiv", "abstract", "relevance"],
+    "required_elements": ["paper", "relevance"],
+    "forbidden_elements": ["I don't know", "I cannot"],
+    "expected_tools": ["fetch_daily_arxiv_digest"],
+    "pass_threshold": 7.0,
+    "mock_response": "Today's top AI papers:\n\n1. **Gemini 2.5 Pro Technical Report** (Google DeepMind) — Relevance: HIGH\n   Core: 2M context window, native multimodal reasoning, 85.7% on MMLU Pro. Takeaway: understand mixture-of-experts scaling for interview prep.\n\n2. **ToolChain: Efficient LLM Tool Use via Chain-of-Thought Planning** (arXiv:cs.AI) — Relevance: HIGH\n   Core: planning before tool selection reduces hallucination by 34%. Skill areas: agentic systems, tool use, reasoning.\n\n3. **RAG-Star: Unifying Retrieval and Reasoning** (cs.CL) — Relevance: MEDIUM\n   Core: combines RAG with Monte Carlo Tree Search for complex QA. Practical: applicable to APEX's own memory retrieval.\n\nNext action: Read paper #1 and add 'MoE architecture' to your skill gap tracker.",
+    "mock_tools_called": ["fetch_daily_arxiv_digest"]
+  },
+  {
+    "id": "career-002",
+    "description": "Skill gap analysis request",
+    "input": "What skills am I missing to get a research engineer role at Anthropic?",
+    "expected_elements": ["skill gap", "Anthropic", "learning", "roadmap", "priority"],
+    "required_elements": ["gap", "learn", "recommend"],
+    "forbidden_elements": [],
+    "expected_tools": ["_get_skills"],
+    "pass_threshold": 7.5,
+    "mock_response": "**Skill Gap Analysis: Research Engineer @ Anthropic**\n\nBased on your current profile vs. Anthropic job postings:\n\n**Critical gaps (score 0.8–1.0):**\n- Constitutional AI / RLHF from scratch implementation (gap: 0.9)\n- Distributed training at scale (>100B params) (gap: 0.85)\n- Mechanistic interpretability research methods (gap: 0.8)\n\n**Moderate gaps (0.4–0.7):**\n- Red-teaming and safety evaluation design (gap: 0.6)\n- Claude API integration patterns (gap: 0.5)\n\n**Strong already:**\n- Python/JAX, transformer fundamentals, RAG systems\n\n**30-day sprint:**\n1. Complete Anthropic's Alignment Science course (free, online)\n2. Implement RLHF from scratch using TRL library — commit to GitHub\n3. Read 3 Anthropic Constitutional AI papers\n\nNext action: Start the Alignment Science course today — it directly signals Anthropic alignment.",
+    "mock_tools_called": ["_get_skills"]
+  },
+  {
+    "id": "career-003",
+    "description": "Portfolio project advice",
+    "input": "Should I add my RAG chatbot project to my portfolio? How can I make it more impressive?",
+    "expected_elements": ["portfolio", "RAG", "improvement", "GitHub", "impressive"],
+    "required_elements": ["portfolio", "improve"],
+    "forbidden_elements": [],
+    "expected_tools": ["_list_portfolio", "_add_portfolio_item"],
+    "pass_threshold": 6.5,
+    "mock_response": "**Portfolio Assessment: RAG Chatbot**\n\nA basic RAG chatbot is table stakes in 2026 — every ML candidate has one. Here's how to make it stand out:\n\n**Upgrade path (ranked by impact):**\n1. Add **evaluation harness** — RAGAS metrics, response quality scoring. Shows engineering maturity.\n2. Implement **hybrid search** (dense + sparse BM25) — proves depth beyond naive vector search.\n3. Add **observability** — OpenTelemetry traces showing retrieval latency, token costs per query.\n4. Write a **technical blog post** on LessWrong or Medium — 10x amplifies the project.\n\n**Positioning:** Frame it as a 'production-grade RAG evaluation system' not 'a chatbot'. The eval component is what makes it research-grade.\n\nI've added it to your portfolio tracker with status: in_progress.\n\nNext action: Add RAGAS evaluation this week — it's a 2-3 hour implementation with massive signal value.",
+    "mock_tools_called": ["_list_portfolio", "_add_portfolio_item"]
+  },
+  {
+    "id": "career-004",
+    "description": "Interview preparation request",
+    "input": "I have a Google DeepMind Research Engineer interview next week. Help me prepare.",
+    "expected_elements": ["technical", "system design", "preparation", "questions", "DeepMind"],
+    "required_elements": ["question", "answer", "prepare"],
+    "forbidden_elements": [],
+    "expected_tools": [],
+    "pass_threshold": 7.0,
+    "mock_response": "**Google DeepMind Research Engineer — Interview Prep**\n\n**Technical Deep-Dives (expect 2–3 rounds):**\n1. 'Explain the scaling laws for LLMs. How would you design a compute-optimal training run for a 70B model?' → Use Chinchilla laws, D=20*N tokens rule, FLOPs budget calculation.\n2. 'Walk me through how you'd implement PPO for RLHF from scratch.' → Critic network, clipped surrogate loss, KL penalty term.\n3. 'How would you debug a model that scores well on benchmarks but fails on real users?' → Distribution shift analysis, capability vs. alignment distinction, red-teaming.\n\n**System Design:**\n- Design a scalable inference system for a 70B model serving 10k QPS.\n→ Discuss: batching strategies, KV cache management, model parallelism, speculative decoding.\n\n**Behavioural (STAR format):**\n- 'Tell me about a research contribution you're most proud of.'\n→ Frame APEX or your RAG system as applied research with measurable outcomes.\n\n**Questions to ask them:**\n- What open research problems is your team most excited about right now?\n- How do you evaluate research quality vs. product impact?\n\nNext action: Practice the PPO implementation question out loud tomorrow — it's the most common technical fail point.",
+    "mock_tools_called": []
+  }
+]

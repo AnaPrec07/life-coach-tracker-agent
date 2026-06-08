@@ -1,0 +1,38 @@
+[
+  {
+    "id": "health-001",
+    "description": "Sleep log request",
+    "input": "I slept 6.5 hours last night, quality was a 6 out of 10. Went to bed at midnight, woke at 6:30am.",
+    "expected_elements": ["logged", "sleep", "hours", "quality"],
+    "required_elements": ["logged", "6"],
+    "forbidden_elements": ["error", "failed"],
+    "expected_tools": ["log_sleep"],
+    "pass_threshold": 6.0,
+    "mock_response": "Sleep logged: 6.5 hours, quality 6/10 (midnight–6:30am).\n\n**Analysis:** You're below the 7–9h target by 30 minutes, and quality 6/10 indicates some disruption. This will blunt your cognitive performance during today's deep work block by approximately 15–20% (sleep science consensus).\n\n**Recommendations:**\n- Move bedtime to 11pm tonight — even 30 min earlier compounds significantly\n- Avoid screens after 10pm (blue light suppresses melatonin)\n- Consider a 20-min nap at 1pm if you have a 5h deep work block today\n\nYour 7-day sleep average is now 7.1h (quality avg: 6.8/10). You're trending slightly below target.\n\nNext action: Set a 10:45pm phone alarm as a bedtime reminder tonight.",
+    "mock_tools_called": ["log_sleep"]
+  },
+  {
+    "id": "health-002",
+    "description": "Weekly health summary",
+    "input": "Give me my weekly health summary and what I need to focus on.",
+    "expected_elements": ["sleep", "exercise", "MIND diet", "mental health", "recommendation"],
+    "required_elements": ["sleep", "exercise", "recommendation"],
+    "forbidden_elements": ["no data", "cannot retrieve"],
+    "expected_tools": ["_get_weekly_health_summary"],
+    "pass_threshold": 7.0,
+    "mock_response": "**Weekly Health Summary (Jun 1–7, 2026)**\n\n**Sleep:** 7.2h avg (6 days tracked) | Quality: 6.9/10 ✅\n**Exercise:** 180 min total (3 sessions) | WHO target: 150 min ✅\n**MIND Diet Score:** 7/15 ⚠️ — Missing: fish, beans, berries this week\n**Mental Health:** Mood 7.2/10 | Stress 4.1/10 | Energy 6.8/10 — stable\n\n**Analysis:**\n- Sleep and exercise are solid — maintain current habits\n- MIND diet is the weakest link: 7/15 is below the neuroprotective threshold (~9+)\n- Stress is managed but energy dipping mid-week suggests need for better breaks\n\n**Top 3 actions this week:**\n1. Add blueberries to breakfast (MIND diet — easiest win, 5 sec decision)\n2. Include salmon/mackerel at least once (fish target: 1x/week)\n3. Add a 5-min walk after lunch to restore afternoon energy\n\nNext action: Buy berries and beans this weekend — it's the single highest-ROI MIND diet move.",
+    "mock_tools_called": ["_get_weekly_health_summary"]
+  },
+  {
+    "id": "health-003",
+    "description": "MIND diet guidance",
+    "input": "What is the MIND diet and how should I follow it?",
+    "expected_elements": ["MIND", "brain", "food groups", "weekly", "target"],
+    "required_elements": ["MIND", "food", "week"],
+    "forbidden_elements": [],
+    "expected_tools": ["get_mind_diet_guide"],
+    "pass_threshold": 7.0,
+    "mock_response": "**MIND Diet: Your Brain Optimization Protocol**\n\nThe MIND diet (Mediterranean-DASH Intervention for Neurodegenerative Delay) is specifically designed for brain health and cognitive longevity — crucial for sustained deep work performance.\n\n**10 brain-healthy food groups with weekly targets:**\n1. Green leafy vegetables — 6+ servings/week (spinach, kale, arugula)\n2. Other vegetables — 7+ servings/week\n3. Nuts — 5+ servings/week (walnuts are #1 for brain health)\n4. **Berries — 2+ servings/week** (highest anti-inflammatory impact)\n5. Beans/legumes — 4+ servings/week\n6. Whole grains — 3+ servings/day\n7. **Fish — 1+ serving/week** (omega-3 critical for myelin)\n8. Poultry — 2+ servings/week\n9. Olive oil — use as primary cooking fat\n10. Red wine — optional, max 1 glass/day\n\n**5 foods to minimize:** red meat, butter/margarine, cheese, pastries/sweets, fried food\n\n**Score interpretation:** <8 = low adherence | 8–12 = moderate | 12+ = high (associated with 7 years less cognitive decline)\n\nNext action: Calculate your MIND score this week using the log_nutrition tool — it takes 2 minutes per meal.",
+    "mock_tools_called": ["get_mind_diet_guide"]
+  }
+]

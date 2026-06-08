@@ -1,0 +1,38 @@
+[
+  {
+    "id": "auto-001",
+    "description": "Identify automation opportunity",
+    "input": "I spend 30 minutes every morning manually checking arXiv, HN, and AI news sites. Can this be automated?",
+    "expected_elements": ["automation", "daily", "30 minutes", "annual", "script", "schedule"],
+    "required_elements": ["automate", "annual", "hours"],
+    "forbidden_elements": ["cannot automate", "impossible"],
+    "expected_tools": ["log_repetitive_task", "generate_python_script"],
+    "pass_threshold": 7.0,
+    "mock_response": "**Automation Opportunity Identified!**\n\nTask: Morning AI news aggregation (30 min/day)\nAnnual cost: **182 hours/year** — this is significant.\nAutomation ROI: High. Implementable in 2–3 hours.\n\n**Proposed automation:** Python script on Cloud Run Job\n- Trigger: Cloud Scheduler at 7am daily (before deep work block)\n- Steps: fetch arXiv digest + HN top stories + AI feeds → format as daily brief → store in Firestore → notify via email/Slack\n- Tool: APEX already has these tools built in (career_agent.fetch_daily_arxiv_digest, etc.)\n\nGood news: This is literally what APEX career_agent does. The automation IS already built — you just need to schedule it.\n\n**Implementation (10 minutes):**\n1. Create Cloud Scheduler job: `0 7 * * *` → triggers APEX career_agent\n2. career_agent runs, fetches digest, stores in Firestore\n3. You read the digest in 5 min instead of manually aggregating\n\n**Net savings: 25 min/day = ~152 hours/year**\n\nI've logged this task (30 min/day, daily) in the automation tracker. Annual savings potential: 182h.\n\nNext action: Run `gcloud scheduler jobs create` to set up the 7am APEX daily brief — I can generate the exact command.",
+    "mock_tools_called": ["log_repetitive_task", "generate_python_script"]
+  },
+  {
+    "id": "auto-002",
+    "description": "Generate n8n workflow",
+    "input": "Generate an n8n workflow that fetches my GitHub PRs daily, checks if any are stale (no activity > 3 days), and sends me a Slack reminder.",
+    "expected_elements": ["n8n", "GitHub", "Slack", "workflow", "trigger", "schedule"],
+    "required_elements": ["workflow", "GitHub", "Slack"],
+    "forbidden_elements": [],
+    "expected_tools": ["generate_n8n_workflow"],
+    "pass_threshold": 7.0,
+    "mock_response": "**n8n Workflow: Stale PR Monitor**\n\nHere's the n8n workflow JSON structure:\n\n```json\n{\n  \"name\": \"APEX: Stale GitHub PR Monitor\",\n  \"trigger\": \"Schedule: 0 9 * * * (9am daily)\",\n  \"nodes\": [\n    {\n      \"name\": \"Schedule Trigger\",\n      \"type\": \"scheduleTrigger\",\n      \"cron\": \"0 9 * * *\"\n    },\n    {\n      \"name\": \"Fetch GitHub PRs\",\n      \"type\": \"github\",\n      \"operation\": \"getAll\",\n      \"filters\": {\"state\": \"open\"}\n    },\n    {\n      \"name\": \"Filter Stale PRs\",\n      \"type\": \"code\",\n      \"logic\": \"Return PRs where last activity > 3 days ago\"\n    },\n    {\n      \"name\": \"Send Slack Reminder\",\n      \"type\": \"slack\",\n      \"channel\": \"#apex-reminders\",\n      \"message\": \"⚠️ {{count}} stale PRs need attention: {{pr_list}}\"\n    }\n  ]\n}\n```\n\n**Setup steps:**\n1. Install n8n locally or use n8n cloud\n2. Connect GitHub OAuth credential\n3. Connect Slack OAuth credential\n4. Import this workflow JSON\n5. Set your GitHub repo owner/name in the GitHub node\n6. Activate\n\n**Annual time saved:** ~20 min/week × 52 = ~17 hours (mental overhead of forgotten PRs).\n\nNext action: If you don't have n8n running, it deploys to Cloud Run in 10 minutes — I can generate the Dockerfile.",
+    "mock_tools_called": ["generate_n8n_workflow"]
+  },
+  {
+    "id": "auto-003",
+    "description": "ROI summary",
+    "input": "What automations have I implemented so far and how much time am I saving?",
+    "expected_elements": ["implemented", "hours", "saved", "ROI", "pending"],
+    "required_elements": ["implemented", "saved"],
+    "forbidden_elements": ["no data"],
+    "expected_tools": ["_get_automation_roi_summary"],
+    "pass_threshold": 6.5,
+    "mock_response": "**Automation ROI Summary**\n\n**Implemented:** 2 automations\n- APEX Daily Brief (Cloud Scheduler) → saves 25 min/day = **152h/year**\n- GitHub stale PR monitor (n8n) → saves 20 min/week = **17h/year**\n- **Total: 169 hours/year reclaimed** ≈ 4.2 full work weeks\n\n**Pending (identified, not yet implemented):**\n- Weekly progress report auto-generation (8h/year potential)\n- Meeting notes → Firestore auto-sync (12h/year potential)\n- arXiv paper → Firestore bookmark automation (6h/year potential)\n- **Total pending potential: 26 hours/year**\n\n**Recommendation:** Implement the meeting notes automation next — it's a 2-hour implementation with 12 hours/year return (6x ROI on implementation time).\n\nNext action: Spend 2 hours this week implementing the meeting notes automation — I can generate the Python script.",
+    "mock_tools_called": ["_get_automation_roi_summary"]
+  }
+]
