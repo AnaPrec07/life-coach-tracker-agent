@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip show *)",
+      "Bash(pip install *)",
+      "Bash(git filter-repo *)",
+      "Bash(awk '{print $1}')",
+      "Bash(xargs git show -- agents/config.py)",
+      "Bash(git remote *)"
+    ]
+  }
+}

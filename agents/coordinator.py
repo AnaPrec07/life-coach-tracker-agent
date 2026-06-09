@@ -22,7 +22,7 @@ from google.genai.types import GenerateContentConfig
 from agents.career_agent import career_agent
 from agents.config import settings
 from guardrails.model_armor import screen_prompt, screen_response
-from monitoring.otel_setup import configure_otel, get_tracer, ApexMetrics
+from monitoring.otel_setup import configure_otel, get_tracer # , ApexMetrics
 from datetime import date
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
@@ -31,7 +31,7 @@ from google.genai.types import Content, Part
 log = structlog.get_logger(__name__)
 configure_otel()
 tracer = get_tracer("coordinator")
-metrics = ApexMetrics.get()
+# metrics = ApexMetrics.get()
 
 vertexai.init(
     project=settings.gcp_project_id,

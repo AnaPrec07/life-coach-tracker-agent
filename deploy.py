@@ -18,7 +18,8 @@ import sys
 
 import vertexai
 from dotenv import load_dotenv
-from vertexai.preview import reasoning_engines
+# from vertexai.preview import reasoning_engines
+from vertexai import agent_engines
 # Import here so vertexai.init() runs first
 from agents.coordinator import root_agent
 from vertexai.preview.reasoning_engines import AdkApp
@@ -69,11 +70,12 @@ def deploy() -> str:
     print(f"Deploying APEX to Agent Engine in {settings.vertex_ai_location}...")
     print(f"Staging bucket: {settings.vertex_ai_staging_bucket}")
 
-    remote_app = reasoning_engines.ReasoningEngine.create(
+    remote_app = agent_engines.create(
+        #reasoning_engines.ReasoningEngine.create(
         app,
         requirements=_requirements(),
         # Ship your local packages into the container
-        extra_packages=["agents", "memory", "guardrails", "monitoring"],
+        extra_packages=["agents", "guardrails", "monitoring"],
         display_name="APEX Life Coach Agent",
         description="APEX multi-agent coordinator: career, health, deep work, automation",
     )
