@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # GCP
-    gcp_project_id: str = Field("porygon-pipelines", alias="GCP_PROJECT_ID")
+    gcp_project_id: str = Field("life-coach-tracker", alias="GCP_PROJECT_ID")
     gcp_region: str = Field("us-central1", alias="GCP_REGION")
 
     # Vertex AI
@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     dlp_deidentify_template: str = Field("", alias="DLP_DEIDENTIFY_TEMPLATE")
 
     # Observability
-    otel_service_name: str = Field("apex-agent", alias="OTEL_SERVICE_NAME")
+    otel_service_name: str = Field("apex-agent-Jun13", alias="OTEL_SERVICE_NAME")
     otel_service_version: str = Field("0.1.0", alias="OTEL_SERVICE_VERSION")
     log_level: str = Field("INFO", alias="LOG_LEVEL")
 

@@ -6,7 +6,9 @@
       "Bash(git filter-repo *)",
       "Bash(awk '{print $1}')",
       "Bash(xargs git show -- agents/config.py)",
-      "Bash(git remote *)"
+      "Bash(git remote *)",
+      "Bash(.venv/bin/pip install *)",
+      "Bash(.venv/bin/pip show *)"
     ]
   }
 }

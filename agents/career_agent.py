@@ -28,10 +28,17 @@ from agents.tools.web_tools import (
     fetch_page_content,
     list_available_feeds,
 )
-from monitoring.otel_setup import get_tracer
+from monitoring.otel_setup import configure_otel
+from monitoring.callbacks import (
+    otel_before_model,
+    otel_after_model,
+    otel_before_tool,
+    otel_after_tool,
+)
+
+configure_otel()
 
 log = structlog.get_logger(__name__)
-tracer = get_tracer("career_agent")
 
 vertexai.init(
     project=settings.gcp_project_id,
@@ -99,7 +106,7 @@ def _build_career_agent() -> Agent:
 
     return Agent(
         model=settings.gemini_flash_model,
-        name="career_agent",
+        name="learning_agent",
         description=(
             "Specialist AI career advisor: delivers research digests, analyses skill gaps, "
             "tracks portfolio progress, and prepares interview material."
@@ -110,8 +117,12 @@ def _build_career_agent() -> Agent:
             max_output_tokens=settings.max_output_tokens_flash,
             temperature=0.4,
         ),
+        before_model_callback=otel_before_model,
+        after_model_callback=otel_after_model,
+        before_tool_callback=otel_before_tool,
+        after_tool_callback=otel_after_tool,
     )
 
 
 # Exported agent instance
-career_agent = _build_career_agent()
+learning_agent = _build_career_agent()

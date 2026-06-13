@@ -19,18 +19,28 @@ from google.adk.agents import Agent
 from google.adk.tools import AgentTool
 from google.genai.types import GenerateContentConfig
 
-from agents.career_agent import career_agent
+from agents.career_agent import learning_agent
 from agents.config import settings
 from guardrails.model_armor import screen_prompt, screen_response
-from monitoring.otel_setup import configure_otel, get_tracer # , ApexMetrics
 from datetime import date
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai.types import Content, Part
+from monitoring.otel_setup import configure_otel, get_tracer
+from monitoring.callbacks import (
+    otel_before_model,
+    otel_after_model,
+    otel_before_tool,
+    otel_after_tool,
+)
+
+
+configure_otel()
 
 log = structlog.get_logger(__name__)
-configure_otel()
-tracer = get_tracer("coordinator")
+
+tracer = get_tracer("coofdinator_agent")
+
 # metrics = ApexMetrics.get()
 
 vertexai.init(
@@ -44,10 +54,7 @@ dedicated exclusively to accelerating {settings.apex_user_name}'s journey to bec
 top-tier global AI professional within 12 months (deadline: {settings.apex_mission_deadline}).
 
 You orchestrate four specialist agents:
-- career_agent: AI research digests, skill gap analysis, portfolio, interview prep
-- health_agent: Sleep, exercise, MIND diet, mental health, social/hobby balance
-- deep_work_agent: 5-hour deep work blocks, distraction audit, flow tracking, agendas
-- automation_agent: Identify repetitive tasks, generate automations, track ROI
+- learning_agent: AI research digests, skill gap analysis, portfolio, interview prep
 
 {settings.apex_user_name}'s mission: {settings.apex_mission_deadline} to reach top-tier AI professional status.
 Every interaction should move the needle on this mission.
@@ -61,7 +68,7 @@ Output: Concise but complete. Max {settings.max_output_tokens_flash} tokens norm
 def _build_coordinator() -> Agent:
     """Build and return the root coordinator agent."""
     sub_agent_tools:  List[ToolUnion] = [
-        AgentTool(agent=career_agent),
+        AgentTool(agent=learning_agent),
     ]
 
     return Agent(
@@ -74,6 +81,10 @@ def _build_coordinator() -> Agent:
             max_output_tokens=settings.max_output_tokens_flash,
             temperature=0.5,
         ),
+        before_model_callback=otel_before_model,
+        after_model_callback=otel_after_model,
+        before_tool_callback=otel_before_tool,
+        after_tool_callback=otel_after_tool,
     )
 
 
